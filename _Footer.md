@@ -1,0 +1,1 @@
+[Medication Reminder](https://github.com/magikh0e/ha-medication-reminder) - a reminder aid, not a medical device. Found a gap in these pages? Open an [issue](https://github.com/magikh0e/ha-medication-reminder/issues) or [discussion](https://github.com/magikh0e/ha-medication-reminder/discussions).

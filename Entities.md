@@ -1,0 +1,39 @@
+# Entity reference
+
+Every entity the integration creates, grouped by what it belongs to. Entity ids follow `<domain>.<patient>_<name>`; the exact id is always on the patient's device page (Settings, Devices & Services, the entry, the device). `<meds>` and `<med>` are slugified medication names; `<time>` is the dose time.
+
+For the service calls and events these entities use, see [[Services-and-events]].
+
+## One per patient
+
+- **`binary_sensor.<patient>_all_doses_given`** - on when every one of that patient's doses is **handled** today (given or skipped). Attributes: `total`, `given`, `skipped`, `skipped_doses`, `remaining`, `pending`.
+- **`binary_sensor.<patient>_needs_attention`** (device class `problem`) - **red when a dose is overdue** (past its time by the nag window and still not given or skipped). Re-evaluates on a 60-second timer and fails safe toward red. Attributes: `overdue`, `overdue_count`.
+- **`binary_sensor.<patient>_supplies_low`** (device class `problem`) - **red when any of the patient's supplies hits its threshold, or a tracked prescription runs out of refills**. Attributes: `low` (list), `refills_out` (list), `refills_out_count`.
+- **`sensor.<patient>_next_dose`** (device class `timestamp`) - the next upcoming dose time, with the medications as an attribute.
+- **`sensor.<patient>_medications`** - state is the count of distinct medications the patient takes. The `medications` attribute holds each one's optional detail (full name, strength, brand, prescribed-for, dosage); the `summary` attribute is a ready-to-share "current medications" list.
+- **`sensor.<patient>_pill_box_plan`** ("Pill-box plan") - the per-day plan the dashboard plan card draws, rows of medication by time-slot quantity.
+- **`sensor.<patient>_adherence_streak`** ("Adherence streak") - the run of days with all doses handled.
+- **`number.<patient>_plan_day_offset_from_today`** ("Plan day (offset from today)") - shifts the pill-box plan view to another day.
+- **`calendar.<patient>_medication`** - the whole schedule laid out as calendar events, which makes every-N-days and on/off-cycle doses easy to see.
+
+## One per dose
+
+- **`switch.<patient>_<time>_<meds>`** - the dose. Scheduled doses read `switch.<patient>_<time>_<meds>`; as-needed doses are `switch.<patient>_<meds>_as_needed`. Turning it on marks the dose given; the daily reset turns all off. Attributes: `patient`, `patient_type`, `dose_time`, `medications`, `dose_units`, `days`, `schedule_type`, `interval_days`, `anchor_date`, `cycle_on`, `cycle_off`, `month_days`, `scheduled_today`, `skipped`, `skipped_today`, `snooze_until`, `paused`, `ask_units`, `marked_units`, `notify_service`, `nag_minutes`, `nag_interval`, `time_format`, `given_at`. A dose is only reminded, counted, or flagged overdue when `scheduled_today` is true.
+- **`number.<patient>_<time>_<meds>_amount`** - only when **Ask for amount when marking** is on for the dose. Set it to the amount about to be taken; the supply then decrements by that instead of the configured amount.
+- **`button.<patient>_<time>_<meds>_skip_<med>`** ("Mark given, skip &lt;med&gt;") - only when **Partial-dose skip buttons** is on, one per med in a scheduled dose that groups two or more meds. Marks the dose given with just that med skipped.
+- **`switch.<patient>_pause_<time>_<meds>`** ("Pause &lt;time&gt; &lt;meds&gt;") - only when **Pause switches** is on, for scheduled doses. On suspends the dose (no reminders, not overdue, not in the day summary, no supply counted) until switched off.
+
+## One per tracked supply
+
+- **`number.<patient>_<med>_supply`** - units on hand, settable. Decrements when a dose containing that medication is marked given (once per dose per day, restart-safe, never on the daily reset); un-marking adds the units back. Attributes: `doses_left`, `est_runout_date`; with a cost per unit also `value_on_hand`, `cost_per_dose`, `est_monthly_cost`; with refills set also `refills_remaining`, `refills_configured`, `refills_out`; with a unit/form label also `unit`.
+- **`button.<patient>_<med>_refill`** - one-tap restock. By default sets the supply to its refill amount; with **Add on refill** it adds instead (capped at max). Attributes: `refill_mode` (`set` or `add`), `refill_amount`, `patient`, `medication`. Fires `medication_reminder_supply_refill`.
+
+## One per as-needed (PRN) dose
+
+PRN doses have no schedule, so they do not use the daily on/off switch. These track their intake instead:
+
+- **`button.<patient>_log_<meds>_dose`** ("Log &lt;meds&gt; dose") - logs one dose and decrements the matching supply, with **no** once-a-day limit. Fires `medication_reminder_dose_logged`. The `log_dose` service does the same with an optional earlier `taken_at`.
+- **`sensor.<patient>_<med>_last_taken`** (device class `timestamp`) - when the med was last logged. Restart-safe. Drives the dashboard "last taken" line and the over-dose guard.
+- **`sensor.<patient>_<med>_doses_today`** - how many doses were logged so far today, resetting at the patient's daily reset. Restart-safe.
+- **`sensor.<patient>_<med>_days_this_month`** - how many distinct days in the rolling last 30 the med was logged (for a days-per-month limit, e.g. acute pain or migraine meds). The `dates` attribute lists which days; the window rolls forward on its own. Restart-safe.
+- **`binary_sensor.<patient>_<med>_dose_guard`** (device class `problem`) - only for a PRN dose that sets a minimum interval and/or a daily cap. **Red when another dose now would be too soon or over the cap**; it warns, never blocks. Attributes: `too_soon`, `over_cap`, `next_allowed`, `last_taken`, `doses_today`, `remaining_today`, `min_interval_hours`, `max_per_day`.
