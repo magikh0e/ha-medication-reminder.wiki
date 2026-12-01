@@ -4,7 +4,7 @@ The reminders themselves are driven by automations you create from these bluepri
 
 > The paste-the-YAML alternative is a single file, [`companion-automations.yaml`](https://github.com/magikh0e/ha-medication-reminder/blob/main/companion-automations.yaml). Pick one route, blueprints **or** the companion YAML, not both, or reminders are duplicated. See [[Troubleshooting]] if you hit the `!input` parse error.
 
-Every blueprint has a **Fallback notify target** input, used only for a patient whose dose has no notify target of its own.
+Every blueprint that sends notifications has a **Fallback notify target** input, used only for a patient whose dose has no notify target of its own. (The auto-mark blueprint below sends nothing, so it has no such input.)
 
 ## Core (needed for reminders)
 
@@ -63,3 +63,15 @@ Notifies when a dose that was marked given is later un-marked, so an accidental 
 
 - **Fallback notify target** (`fallback_notify`)
 - **Open dashboard when the notification is tapped** (`dashboard_path`)
+
+### Auto-mark doses as taken
+
+`medication_reminder/auto_mark.yaml`
+[import URL](https://github.com/magikh0e/ha-medication-reminder/blob/main/blueprints/automation/medication_reminder/auto_mark.yaml)
+
+For supply-tracking setups where you do not want to tap each dose. On a one-minute time pattern it marks every scheduled dose given at (or after) its dose time, so the supply decrements on schedule with no manual action. It finds the dose switches by the integration's own attributes, so adding a medication needs no edit here.
+
+Understand the trade-off before enabling it: an auto-marked dose always counts as taken, so the adherence side stops meaning anything for those doses. "Needs attention" / overdue never trips, "all doses given" is always satisfied, and the streak counts them whether or not they were actually taken. Use it when you want supply tracking with reminders effectively off, not when you rely on adherence. A dose you have already skipped for the day, or paused, is left alone, and so is anything not scheduled today. As-needed (PRN) and relative/interval doses are never auto-marked (PRN has no schedule to key off, and a relative dose is timed from when you actually take the previous one); mark those yourself. Inputs:
+
+- **Patients to auto-mark** (`patients`) - comma-separated patient names, spelled as the integration shows them (for example `Alice, Bob`). Blank auto-marks every patient's scheduled doses, so scoping it to a patient also auto-covers any medication you add for them later.
+- **Grace period (minutes)** (`grace_minutes`) - how long after a dose's scheduled time to wait before auto-marking, which leaves you a chance to mark it yourself first. `0` marks it right at the scheduled time.
