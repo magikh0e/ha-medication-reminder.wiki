@@ -48,11 +48,12 @@ Warns the caretaker when a dose is marked given well before its scheduled time, 
 `medication_reminder/low_supply.yaml`
 [import URL](https://github.com/magikh0e/ha-medication-reminder/blob/main/blueprints/automation/medication_reminder/low_supply.yaml)
 
-Sends a once-a-day refill reminder for anything at or below its low-stock threshold (or out of refills). Inputs:
+Sends a once-a-day refill reminder for anything at or below its low-stock threshold (or out of refills). On the Home Assistant mobile app the notification also carries a **"Refill &lt;med&gt;" button** for each low medication (up to three); tapping one presses that med's refill button, exactly like tapping it on the dashboard, and this same automation handles the tap. Other notify targets ignore the buttons and still get the text. Inputs:
 
 - **Fallback notify target** (`fallback_notify`)
 - **Check time** (`check_time`) - the time of day to run the check.
 - **Open dashboard when the notification is tapped** (`dashboard_path`)
+- **Refill buttons on the notification** (`add_refill_buttons`) - on by default; turn off to send plain text with no action buttons.
 
 ### Un-mark alert
 
