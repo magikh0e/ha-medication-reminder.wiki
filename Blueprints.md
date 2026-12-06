@@ -13,10 +13,10 @@ Every blueprint that sends notifications has a **Fallback notify target** input,
 `medication_reminder/medication_reminders.yaml`
 [import URL](https://github.com/magikh0e/ha-medication-reminder/blob/main/blueprints/automation/medication_reminder/medication_reminders.yaml)
 
-Sends a reminder when a dose is due and not given, nags every 15 minutes for 45 minutes, then escalates once as a time-sensitive "missed" alert. Inputs:
+Sends a reminder when a dose is due and not given, nags every 15 minutes for 45 minutes, then escalates once as a time-sensitive "missed" alert. Reads each dose's **Reminder urgency** (the per-patient `alert_level` setting in the integration: `default` / `time_sensitive` / `critical`) and sets the due and missed notifications' push urgency from it, so a critical med can override Silent / Do Not Disturb while other reminders stay normal. One payload serves a mix of phones (iPhone reads interruption-level + critical sound; Android reads a high-importance channel). Re-import after upgrading so it picks up the setting. Inputs:
 
 - **Fallback notify target** (`fallback_notify`)
-- **Critical missed-dose alert** (`critical_missed`) - makes the missed alert override Silent and Do Not Disturb (a critical alert on iPhone, a high-importance channel on Android). Off by default; on iPhone also needs Critical Alerts allowed for the HA app.
+- **Critical missed-dose alert** (`critical_missed`) - a global override that makes *every* missed alert critical regardless of per-patient urgency (a critical alert on iPhone, a high-importance channel on Android). Off by default; on iPhone also needs Critical Alerts allowed for the HA app. For per-patient control prefer the Reminder urgency setting above.
 - **Group reminders at the same time** (`group_reminders`) - combine several doses due for one patient at the same time into one notification. On by default.
 - **Strict reminders** (`strict_reminders`) - leave only **Mark given** on the reminder and missed notifications, dropping Skip today and Remind me later, so a critical dose cannot be deferred or skipped from the phone. Off by default.
 - **Open dashboard when the notification is tapped** (`dashboard_path`) - a Lovelace path such as `/lovelace-meds/0`.
