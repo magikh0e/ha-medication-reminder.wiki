@@ -7,6 +7,7 @@
 - [[Services & events|Services-and-events]]
 - [[Blueprints]]
 - [[Upgrade notes|Upgrade-notes]]
+- [[Feature requests|Feature-requests]]
 
 ---
 

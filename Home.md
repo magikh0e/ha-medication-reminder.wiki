@@ -16,6 +16,7 @@ If you are installing or setting up for the first time, the **[README](https://g
 - **[[Services & events|Services-and-events]]** - the `medication_reminder.*` service calls and the `medication_reminder_*` events you can automate against.
 - **[[Blueprints]]** - the five reminder blueprints, what each is for, and their inputs.
 - **[[Upgrade notes|Upgrade-notes]]** - what updating does and does not touch, and the few times you need to re-import a blueprint or re-paste a dashboard.
+- **[[Feature requests|Feature-requests]]** - how requests get prioritized, what the `needs-votes` label means, and how to help the ideas you want.
 
 ## Links
 
