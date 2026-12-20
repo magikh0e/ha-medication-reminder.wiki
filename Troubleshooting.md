@@ -64,6 +64,10 @@ Dose `meds` strings are split into individual medications on `&`, `+`, a comma, 
 
 Some cards only appear once their feature is on, and the dashboards are pasted snapshots, so after you enable a feature you **re-paste (or re-import) the dashboard** to pick up its card. This applies to the **Dose amounts** card (ask-for-amount), the **Took most of it** card (partial-dose skip buttons), the **pill-box plan** view, and the **Prescription refills** card. See [Dashboards](https://github.com/magikh0e/ha-medication-reminder/tree/main/dashboards).
 
+## The "Current medications" card is blank
+
+If you keep a patient but remove all of their doses, older copies of the example dashboards render the whole **Current medications** card as a blank card. The card's template hit a strict-rendering error on a patient with no doses, which took the card down for everyone on it (and Developer Tools, Template did not show the error, because it is not strict). Fixed in **v0.50.0**: update the integration and **re-paste (or re-import) the dashboard** to pick up the corrected card, which now skips a patient who has no doses. See [Dashboards](https://github.com/magikh0e/ha-medication-reminder/tree/main/dashboards).
+
 ## "Needs attention" is red and will not clear
 
 `binary_sensor.<patient>_needs_attention` is a `problem` sensor that goes red when a dose is past its time by the nag window and still not given or skipped. It re-evaluates on a 60-second timer and **fails safe toward red** when state is uncertain. Mark the dose given, or skip it for the day, and it clears on the next evaluation. A deliberately skipped dose counts as handled and does not alarm.
